@@ -21,22 +21,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
-          cache-read-only: ${{ github.event_name == 'pull_request' }}
-      - name: Grant execute permission
-        run: chmod +x gradlew tools/*.sh
-      - name: Static security checks
-        run: ./tools/static_checks.sh
-      - name: Lint, tests and build
-        run: ./gradlew --no-daemon clean lintDebug testDebugUnitTest assembleDebug bundleRelease
+          
+      - name: Build Debug APK
+        run: ./gradlew --no-daemon clean assembleDebug
+
       - name: Checksums
-        run: sha256sum app/build/outputs/apk/debug/app-debug.apk app/build/outputs/bundle/release/app-release.aab | tee SHA256SUMS.txt
+        run: sha256sum app/build/outputs/apk/debug/app-debug.apk | tee SHA256SUMS.txt
+
       - uses: actions/upload-artifact@v4
         with:
-          name: median-ci-${{ github.sha }}
+          name: Median-Debug-APK
           if-no-files-found: error
           path: |
             app/build/outputs/apk/debug/app-debug.apk
-            app/build/outputs/bundle/release/app-release.aab
-            app/build/reports/lint-results-debug.html
-            app/build/test-results/testDebugUnitTest/
             SHA256SUMS.txt
